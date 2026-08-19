@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#4F46E5">
+    <link rel="apple-touch-icon" href="images (13)_2.jpeg">
+    <title>BPS Teacher Portal</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f4f7fe; 
+            overscroll-behavior-y: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .hide { display: none !important; }
+        
+        /* Custom Toast Notification */
+        #toast-container {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 99999; display: flex; flex-direction: column; gap: 10px;
+            width: 90%; max-w: 400px;
+        }
+        .toast {
+            background: #1F2937; color: white; padding: 14px 20px; border-radius: 16px;
+            font-size: 14px; font-weight: 500; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+            animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            display: flex; align-items: flex-start; gap: 12px; border: 1px solid #374151;
+        }
+        .toast.error { background: #EF4444; border-color: #F87171; }
+        .toast.success { background: #10B981; border-color: #34D399; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(-20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes toastOut { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-20px) scale(0.95); } }
+
+        /* Custom Modal */
+        #custom-modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+            z-index: 100000; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s;
+        }
+        #custom-modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-box { transform: scale(0.95); transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+        #custom-modal-overlay.active .modal-box { transform: scale(1); }
+
+        /* Hide scrollbar for horizontal schedule */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Splash Screen Premium Animations */
+        @keyframes scaleIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .animate-scale-in { animation: scaleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-up { animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+        .delay-100 { animation-delay: 150ms; }
+        .delay-200 { animation-delay: 300ms; }
+        .delay-300 { animation-delay: 450ms; }
+        .delay-500 { animation-delay: 600ms; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col selection:bg-indigo-100">
+
+    <div id="splash-screen" class="fixed inset-0 bg-gradient-to-br from-[#0B0F19] via-indigo-950 to-blue-900 z-[99999] flex flex-col items-center justify-center transition-opacity duration-700 overflow-hidden">
+        <div class="absolute top-0 left-0 w-96 h-96 bg-indigo-500/20 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-blue-500/20 rounded-full blur-[100px] translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center w-full px-6">
+            <div class="relative animate-scale-in">
+                <div class="absolute inset-0 bg-indigo-400 rounded-full animate-ping opacity-20" style="animation-duration: 3s;"></div>
+                <div class="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full border-[6px] border-white/10 shadow-[0_0_80px_rgba(79,70,229,0.4)] bg-white flex items-center justify-center overflow-hidden p-2">
+                    <img src="images (13)_2.jpeg" alt="BPS Logo" class="w-full h-full object-contain rounded-full app-logo" onerror="this.src='https://placehold.co/200x200/ffffff/002D72?text=BPS'">
+                </div>
+            </div>
+            
+            <div class="mt-10 text-center">
+                <p class="text-xs sm:text-sm font-bold text-indigo-300 tracking-[0.4em] uppercase animate-fade-up delay-100 mb-2">Welcome To</p>
+                <h1 id="splash-school-name" class="text-3xl sm:text-4xl font-black text-white tracking-tight animate-fade-up delay-200 drop-shadow-2xl leading-tight">
+                    Brahmani Public School
+                </h1>
+                <div class="mt-5 inline-block px-6 py-2 bg-white/5 backdrop-blur-xl rounded-full border border-white/10 shadow-2xl animate-fade-up delay-300">
+                    <h2 class="text-xs sm:text-sm font-extrabold text-indigo-200 tracking-[0.2em] uppercase drop-shadow-md">
+                        Teacher Portal
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-16 animate-fade-up delay-500 flex items-center justify-center gap-2.5">
+            <div class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce"></div>
+            <div class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay: 0.15s"></div>
+            <div class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay: 0.3s"></div>
+        </div>
+    </div>
+
+    <div id="install-banner" class="hidden bg-indigo-600 text-white px-4 py-3 flex justify-between items-center shadow-md z-50">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full border border-white bg-white shrink-0 flex items-center justify-center overflow-hidden p-0.5">
+                 <img src="images (13)_2.jpeg" alt="BPS Logo" class="w-full h-full object-contain rounded-full app-logo" onerror="this.src='https://placehold.co/100x100/ffffff/002D72?text=BPS'">
+            </div>
+            <div class="text-sm">
+                <p class="font-bold">BPS Teacher App</p>
+                <p class="text-indigo-200 text-xs">Install for a better experience</p>
+            </div>
+        </div>
+        <button id="btn-install-app" class="bg-white text-indigo-600 px-4 py-1.5 rounded-full text-sm font-bold shadow active:scale-95 transition-transform">Install</button>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <div id="custom-modal-overlay">
+        <div class="modal-box bg-white rounded-3xl shadow-2xl w-11/12 max-w-sm overflow-hidden border border-gray-100">
+            <div class="p-7 text-center">
+                <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-5 text-2xl border border-red-100">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 id="modal-title" class="text-xl font-black text-gray-900 mb-2 tracking-tight">Are you sure?</h3>
+                <p id="modal-message" class="text-sm text-gray-500 mb-7 font-medium">This action cannot be undone.</p>
+                <div class="flex gap-3">
+                    <button id="btn-modal-cancel" class="flex-1 py-3 rounded-2xl bg-gray-50 text-gray-700 font-bold hover:bg-gray-100 transition border border-gray-200">Cancel</button>
+                    <button id="btn-modal-confirm" class="flex-1 py-3 rounded-2xl bg-red-600 text-white font-bold hover:bg-red-700 transition shadow-lg shadow-red-200">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification-prompt-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[25000] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-7 text-center shadow-2xl max-w-sm w-full fade-in border border-indigo-50">
+            <div class="w-16 h-16 bg-gradient-to-br from-indigo-100 to-blue-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-5 text-2xl border border-indigo-100 shadow-sm">
+                <i class="fa-solid fa-bell-ring animate-pulse"></i>
+            </div>
+            <h3 class="text-xl font-black text-gray-900 mb-2 tracking-tight">Enable Class Alerts</h3>
+            <p class="text-sm text-gray-500 mb-7 font-medium">Allow notifications to receive real-time alerts on your phone when your periods or substitution duties are about to start.</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="requestNotificationAccess()" class="w-full py-3.5 rounded-2xl bg-indigo-600 text-white font-bold shadow-lg shadow-indigo-200 active:scale-95 transition">Allow Notifications</button>
+                <button onclick="closeNotificationPrompt()" class="w-full py-3.5 rounded-2xl bg-gray-50 text-gray-600 font-bold active:scale-95 transition border border-gray-200">Maybe Later</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-auth-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[25000] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden p-7 text-center fade-in border border-gray-100">
+            <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl border border-indigo-100">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="text-xl font-black text-gray-900 mb-2 tracking-tight">Admin Authentication</h3>
+            <p class="text-sm text-gray-500 mb-6 font-medium">Please enter the admin password to access database management.</p>
+            
+            <form onsubmit="verifyAdminPassword(event)" class="space-y-5 text-left">
+                <div>
+                    <input type="password" id="admin-password-input" required class="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm outline-none font-bold text-gray-900" placeholder="Enter admin password">
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeAdminAuth()" class="flex-1 py-3 rounded-2xl bg-gray-50 text-gray-700 font-bold hover:bg-gray-100 transition border border-gray-200 text-sm">Cancel</button>
+                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200 text-sm">Verify</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="timetable-editor-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[20000] hidden flex-col items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden flex flex-col max-h-[90vh] border border-gray-100">
+            <div class="bg-gradient-to-r from-indigo-600 to-blue-700 text-white p-5 flex justify-between items-center shrink-0">
+                <div>
+                    <h3 class="font-black text-lg tracking-tight" id="tt-editor-name">Teacher Name</h3>
+                    <p class="text-xs text-indigo-200 font-bold uppercase tracking-wider mt-0.5">Manual Timetable Entry</p>
+                </div>
+                <button onclick="closeTimetableEditor()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition backdrop-blur-sm"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="p-4 border-b border-gray-100 shrink-0 bg-gray-50/50">
+                <select id="tt-editor-day" onchange="renderTimetableEditorPeriods()" class="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 block p-3 font-extrabold outline-none shadow-sm">
+                    <option value="Monday">Monday</option>
+                    <option value="Tuesday">Tuesday</option>
+                    <option value="Wednesday">Wednesday</option>
+                    <option value="Thursday">Thursday</option>
+                    <option value="Friday">Friday</option>
+                    <option value="Saturday">Saturday</option>
+                </select>
+            </div>
+
+            <div class="p-4 overflow-y-auto flex-1 space-y-3" id="tt-editor-periods">
+                <!-- Period inputs generated here -->
+            </div>
+
+            <div class="p-4 border-t border-gray-100 bg-white shrink-0">
+                <button onclick="saveTimetableEditorDay()" class="w-full py-3.5 bg-indigo-600 text-white font-black rounded-2xl shadow-lg shadow-indigo-200 active:scale-95 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-floppy-disk"></i> Save & Apply Day
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-view" class="flex-1 flex items-center justify-center p-5 h-full relative">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md p-8 text-center fade-in border border-gray-100 relative z-10">
+            <div class="flex justify-center mb-6">
+                <div class="w-24 h-24 rounded-full border-4 border-indigo-50 shadow-lg bg-white flex items-center justify-center overflow-hidden p-1.5">
+                    <img src="images (13)_2.jpeg" alt="BPS Logo" class="w-full h-full object-contain rounded-full app-logo" onerror="this.src='https://placehold.co/200x200/ffffff/002D72?text=BPS'">
+                </div>
+            </div>
+            <h1 id="login-school-name" class="text-2xl font-black text-gray-900 mb-1.5 tracking-tight">Brahmani Public School</h1>
+            <p class="text-xs text-indigo-600 font-bold uppercase tracking-widest mb-8">Teacher Portal Application</p>
+            
+            <form id="login-form" class="space-y-5 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1.5 ml-1 uppercase tracking-wider">Teacher ID</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-user text-gray-400"></i>
+                        </div>
+                        <input type="text" id="login-id" required class="block w-full pl-11 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent sm:text-sm transition-all outline-none font-bold text-gray-900 placeholder-gray-400" placeholder="e.g. T01">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1.5 ml-1 uppercase tracking-wider">Password</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-lock text-gray-400"></i>
+                        </div>
+                        <input type="password" id="login-pass" required class="block w-full pl-11 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent sm:text-sm transition-all outline-none font-bold text-gray-900 placeholder-gray-400" placeholder="••••••">
+                    </div>
+                </div>
+                <button type="submit" class="w-full flex justify-center items-center gap-2 py-4 px-4 rounded-2xl shadow-lg shadow-indigo-200 text-sm font-black text-white bg-indigo-600 hover:bg-indigo-700 transition-all active:scale-95 mt-2">
+                    Secure Login <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+            <div class="mt-8 border-t border-gray-100 pt-6">
+                <button onclick="promptAdminAccess()" class="text-sm text-gray-400 hover:text-indigo-600 font-bold transition flex items-center justify-center gap-2 w-full">
+                    <i class="fa-solid fa-database"></i> Database Management
+                </button>
+            </div>
+        </div>
+        <div class="absolute top-0 left-0 w-full h-72 bg-gradient-to-b from-indigo-600 to-blue-700 rounded-b-[4rem] opacity-[0.08] pointer-events-none"></div>
+    </div>
+
+    <div id="dashboard-view" class="hide flex-1 flex flex-col w-full h-full bg-[#f4f7fe]">
+        <header class="bg-white/80 backdrop-blur-xl shadow-sm border-b border-gray-200 sticky top-0 z-10 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full border border-gray-100 bg-white shrink-0 shadow-sm flex items-center justify-center overflow-hidden p-1">
+                    <img src="images (13)_2.jpeg" alt="BPS Logo" class="w-full h-full object-contain rounded-full app-logo" onerror="this.src='https://placehold.co/100x100/ffffff/002D72?text=BPS'">
+                </div>
+                <div class="flex flex-col">
+                    <h1 id="dash-school-name" class="font-black text-gray-900 text-[15px] leading-tight tracking-tight">Brahmani Public School</h1>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span id="dash-name" class="text-xs font-extrabold text-gray-700 truncate max-w-[120px]">Name</span>
+                        <span class="w-1 h-1 rounded-full bg-indigo-300"></span>
+                        <span id="dash-designation" class="text-[10px] text-indigo-600 font-black uppercase tracking-wider">Subject</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="enableNotifications()" id="btn-notifications" class="w-10 h-10 rounded-full bg-gray-50 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center transition active:scale-95 shrink-0 border border-gray-100" title="Enable Notifications">
+                    <i class="fa-solid fa-bell"></i>
+                </button>
+                <button onclick="logout()" class="w-10 h-10 rounded-full bg-gray-50 text-gray-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition active:scale-95 shrink-0 border border-gray-100">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 pb-24">
+            
+            <div class="flex justify-between items-center bg-gradient-to-br from-indigo-600 via-indigo-700 to-blue-800 text-white p-5 rounded-3xl shadow-xl shadow-indigo-200/50 border border-indigo-500/30 relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+                <div class="relative z-10">
+                    <p class="text-indigo-200 text-[10px] font-black uppercase tracking-[0.2em] mb-1">Viewing Schedule For</p>
+                    <div class="flex items-center gap-1 mt-0.5">
+                        <select id="day-selector" onchange="changeDay()" class="bg-transparent text-white font-black text-2xl outline-none border-none cursor-pointer appearance-none pr-4 tracking-tight">
+                            <option value="Monday" class="text-gray-900">Monday</option>
+                            <option value="Tuesday" class="text-gray-900">Tuesday</option>
+                            <option value="Wednesday" class="text-gray-900">Wednesday</option>
+                            <option value="Thursday" class="text-gray-900">Thursday</option>
+                            <option value="Friday" class="text-gray-900">Friday</option>
+                            <option value="Saturday" class="text-gray-900">Saturday</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down text-xs text-indigo-300 pointer-events-none -ml-3"></i>
+                    </div>
+                </div>
+                <div class="text-right bg-black/20 rounded-2xl p-3 backdrop-blur-md border border-white/10 relative z-10 shadow-inner">
+                    <p class="text-indigo-200 text-[9px] font-black uppercase tracking-[0.15em] mb-0.5">My Classes</p>
+                    <h3 class="text-2xl font-black leading-none text-white"><span id="dash-total-classes">0</span><span class="text-xs font-bold text-indigo-300/80 ml-1">/ 8</span></h3>
+                </div>
+            </div>
+
+            <!-- Attendance Status Card -->
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-1.5">
+                <button id="btn-leave-toggle" onclick="toggleLeave()" class="w-full transition-all active:scale-[0.98]">
+                    <!-- Dynamic content injected by JS -->
+                </button>
+            </div>
+
+            <!-- My Schedule Today -->
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-5 py-4 flex items-center gap-2 border-b border-gray-50 bg-white">
+                    <div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm border border-indigo-100">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <h3 id="dash-schedule-title" class="text-[15px] font-black text-gray-900 tracking-tight">My Standard Schedule</h3>
+                </div>
+                <div id="my-classes-container" class="p-4 bg-gray-50/30">
+                    <!-- Classes populated via JS -->
+                </div>
+            </div>
+
+            <!-- Arrangements Board -->
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-5 py-4 flex items-center justify-between border-b border-orange-50 bg-white">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center text-sm border border-orange-100">
+                            <i class="fa-solid fa-people-arrows"></i>
+                        </div>
+                        <h3 class="text-[15px] font-black text-gray-900 tracking-tight">Extra Arrangements</h3>
+                    </div>
+                    <span class="bg-red-50 text-red-600 text-[9px] font-black px-2 py-1 rounded-md tracking-wider uppercase border border-red-100 animate-pulse">Live</span>
+                </div>
+                <div id="arrangements-container" class="p-4 space-y-3 bg-orange-50/20">
+                    <!-- Arrangements populated via JS -->
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Global Absentee Board -->
+                <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5">
+                     <h3 id="dash-absent-title" class="text-[10px] font-black text-gray-400 uppercase tracking-[0.15em] mb-3 flex items-center gap-1.5"><i class="fa-solid fa-users-slash"></i> Staff on Leave</h3>
+                     <div id="absent-staff-list" class="flex flex-wrap gap-2 text-sm text-gray-600">
+                         None
+                     </div>
+                </div>
+                
+                <!-- Global Arrangements Board -->
+                <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="px-5 py-4 flex items-center justify-between border-b border-blue-50 bg-white">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-sm border border-blue-100">
+                                <i class="fa-solid fa-globe"></i>
+                            </div>
+                            <h3 id="dash-global-arr-title" class="text-[15px] font-black text-gray-900 tracking-tight">School Substitutions</h3>
+                        </div>
+                    </div>
+                    <div id="global-arrangements-container" class="p-4 space-y-3 bg-blue-50/20 max-h-72 overflow-y-auto">
+                        <!-- All school arrangements populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="admin-view" class="hide flex-1 flex flex-col w-full h-full bg-[#f4f7fe]">
+        <header class="bg-white/80 backdrop-blur-xl shadow-sm border-b border-gray-200 px-4 py-3 flex items-center gap-3 sticky top-0 z-20">
+            <button onclick="closeAdminPanel()" class="w-10 h-10 rounded-full bg-gray-50 text-gray-600 hover:bg-gray-200 flex items-center justify-center transition active:scale-95 border border-gray-200">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div>
+                <h2 class="text-lg font-black text-gray-900 leading-tight tracking-tight">Database Management</h2>
+                <p class="text-[10px] text-indigo-600 font-black uppercase tracking-wider">Teacher & Timetable Records</p>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 pb-24">
+            <div class="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 flex flex-col gap-5">
+                <h3 class="text-sm font-black text-gray-900 tracking-tight">School Branding</h3>
+                
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider font-extrabold text-gray-400 mb-1.5">School Name</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="admin-school-name-input" class="flex-1 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm outline-none font-bold text-gray-900" placeholder="e.g. Brahmani Public School" value="Brahmani Public School">
+                        <button onclick="handleSchoolNameSave()" class="px-4 py-2 bg-indigo-50 text-indigo-600 font-bold rounded-xl hover:bg-indigo-100 transition border border-indigo-100 text-xs shadow-sm active:scale-95">Update</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 pt-4 border-t border-gray-50">
+                    <div class="w-14 h-14 rounded-full border border-gray-200 bg-gray-50 flex items-center justify-center overflow-hidden p-1 shrink-0 shadow-inner">
+                        <img src="images (13)_2.jpeg" class="w-full h-full object-contain rounded-full app-logo" onerror="this.src='https://placehold.co/100x100/ffffff/002D72?text=BPS'">
+                    </div>
+                    <div class="flex-1 overflow-hidden">
+                        <label class="block text-[10px] uppercase tracking-wider font-extrabold text-gray-400 mb-1.5">Update App Logo</label>
+                        <input type="file" id="logo-upload" accept="image/*" onchange="handleLogoUpload(event)" class="block w-full text-sm text-gray-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-[11px] file:font-black file:uppercase file:tracking-wider file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100 cursor-pointer outline-none transition-colors shadow-sm">
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-cards-container" class="space-y-4">
+                <!-- Populated via JS -->
+            </div>
+
+            <button onclick="addTeacherRow()" class="w-full py-4 border-2 border-dashed border-indigo-300 rounded-3xl text-indigo-600 font-black bg-indigo-50/50 hover:bg-indigo-100 transition flex items-center justify-center gap-2 active:scale-95 shadow-sm text-sm">
+                <i class="fa-solid fa-plus"></i> Add New Teacher Record
+            </button>
+        </main>
+        
+        <div class="bg-white/90 backdrop-blur-md border-t border-gray-200 p-4 sticky bottom-0 z-10 flex gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
+            <button onclick="resetAppDatabase()" class="flex-1 py-3.5 bg-red-50 text-red-600 font-bold rounded-2xl active:scale-95 transition flex items-center justify-center gap-2 text-sm border border-red-100">
+                <i class="fa-solid fa-rotate-left"></i> Reset App
+            </button>
+            <button onclick="saveAdminData(true)" class="flex-[2] py-3.5 bg-indigo-600 text-white font-black rounded-2xl shadow-lg shadow-indigo-200 active:scale-95 transition flex items-center justify-center gap-2 text-sm">
+                <i class="fa-solid fa-check"></i> Save Changes
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function setupPWA() {
+            const manifestJSON = {
+                "name": "BPS Teacher Portal",
+                "short_name": "BPS App",
+                "start_url": "./",
+                "display": "standalone",
+                "background_color": "#0B0F19",
+                "theme_color": "#4F46E5",
+                "orientation": "portrait",
+                "icons": [{ "src": "images%20(13)_2.jpeg", "sizes": "192x192", "type": "image/jpeg" }]
+            };
+            const manifestUrl = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestJSON));
+            document.head.insertAdjacentHTML('beforeend', `<link rel="manifest" href="${manifestUrl}">`);
+
+            // Register Service Worker for PWA compliance
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    self.addEventListener('install', (e) => self.skipWaiting());
+                    self.addEventListener('activate', (e) => self.clients.claim());
+                    self.addEventListener('fetch', (e) => {});
+                    self.addEventListener('notificationclick', function(event) {
+                        event.notification.close();
+                        event.waitUntil(
+                            clients.matchAll({ type: 'window' }).then(windowClients => {
+                                if (windowClients.length > 0) {
+                                    windowClients[0].focus();
+                                } else {
+                                    clients.openWindow('/');
+                                }
+                            })
+                        );
+                    });
+                `;
+                const blob = new Blob([swCode], {type: 'application/javascript'});
+                const swUrl = URL.createObjectURL(blob);
+                navigator.serviceWorker.register(swUrl).catch(()=>console.log("SW bypass for local testing"));
+            }
+
+            let deferredPrompt;
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                const banner = document.getElementById('install-banner');
+                banner.classList.remove('hidden');
+
+                document.getElementById('btn-install-app').addEventListener('click', async () => {
+                    banner.classList.add('hidden');
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    deferredPrompt = null;
+                });
+            });
+        })();
+
+        // Toast Utility
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? '<i class="fa-solid fa-circle-check text-lg mt-0.5"></i>' : '<i class="fa-solid fa-circle-exclamation text-lg mt-0.5"></i>';
+            
+            // Format message to highlight class names if present
+            const formattedMessage = message.replace(/([IVX]+-[A-B]|XII|XI|LKG-[A-B]|UKG-[A-B]|P\.N)/g, '<span class="font-black text-white bg-white/20 px-1 rounded">$1</span>');
+            
+            toast.innerHTML = `${icon} <span class="leading-snug">${formattedMessage}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'toastOut 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        // Modal Utility
+        function showConfirm(title, message, onConfirm) {
+            const overlay = document.getElementById('custom-modal-overlay');
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            
+            const btnCancel = document.getElementById('btn-modal-cancel');
+            const btnConfirm = document.getElementById('btn-modal-confirm');
+            
+            const close = () => overlay.classList.remove('active');
+            btnCancel.onclick = close;
+            btnConfirm.onclick = () => { close(); onConfirm(); };
+            overlay.classList.add('active');
+        }
+
+        function playBellSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime); // A5 note
+                gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
+                
+                // Add a small envelope for a nice "ping" sound
+                gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+                
+                osc.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.5); 
+            } catch (e) {
+                console.log("Audio not supported or interaction blocked.");
+            }
+        }
+
+        function enableNotifications() {
+            if (!('Notification' in window)) {
+                showToast("Notifications not supported on this device/browser.", "error");
+                return;
+            }
+
+            if (Notification.permission === 'denied') {
+                showToast("Blocked! Please allow notifications in your browser's Site Settings (Lock Icon in address bar).", "error");
+                return;
+            }
+
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    showToast("Alerts & Audio enabled successfully!");
+                    const btn = document.getElementById('btn-notifications');
+                    if (btn) {
+                        btn.classList.remove('text-gray-400', 'bg-gray-50');
+                        btn.classList.add('text-indigo-600', 'bg-indigo-50', 'border-indigo-200');
+                    }
+                    playBellSound();
+                } else {
+                    showToast("Notification permission was denied.", "error");
+                }
+            }).catch(err => {
+                console.log("Notification request error:", err);
+            });
+        }
+
+        function requestNotificationAccess() {
+            enableNotifications();
+            closeNotificationPrompt();
+        }
+
+        function closeNotificationPrompt() {
+            document.getElementById('notification-prompt-modal').classList.add('hidden');
+            document.getElementById('notification-prompt-modal').classList.remove('flex');
+            localStorage.setItem('bps_notif_prompted', 'true');
+        }
+
+        let CURRENT_DAY = getTodayName(); 
+        let currentUser = null;
+        
+        // Exact Bell Schedule (24-hour format) Based on Uploaded Timetable
+        const PERIOD_TIMINGS = [
+            { period: 1, start: "07:50", end: "08:30" }, 
+            { period: 2, start: "08:30", end: "09:10" },
+            { period: 3, start: "09:10", end: "09:50" },
+            // Recess: 09:50 to 10:10
+            { period: 4, start: "10:10", end: "10:50" },
+            { period: 5, start: "10:50", end: "11:30" },
+            { period: 6, start: "11:30", end: "12:10" },
+            // Toilet Break: 12:10 to 12:15
+            { period: 7, start: "12:15", end: "12:45" }, 
+            { period: 8, start: "12:45", end: "13:15" }  
+        ];
+
+        let lastNotifiedPeriod = null;
+
+        function getMinutesFromMidnight(d) {
+            return d.getHours() * 60 + d.getMinutes();
+        }
+
+        function parseTime(timeStr) {
+            const parts = timeStr.split(':');
+            return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+        }
+
+        function notifyTeacherForPeriod(period, day) {
+            const teacherRecord = appState.teachers.find(r => r.id === currentUser.id);
+            if (!teacherRecord) return;
+            if (appState.leaves.includes(currentUser.id)) return; // On leave
+            
+            let classToTeach = null;
+            let isSub = false;
+            let subFor = "";
+            
+            // Check substitutions first
+            const arrangement = appState.arrangements.find(a => a.period === period && a.subId === currentUser.id);
+            if (arrangement) {
+                classToTeach = arrangement.class;
+                isSub = true;
+                subFor = arrangement.absentName.split(' ')[0];
+            } else {
+                // Check normal schedule
+                const todaySchedule = teacherRecord.schedule[day];
+                if (todaySchedule && todaySchedule[period.toString()]) {
+                    classToTeach = todaySchedule[period.toString()];
+                }
+            }
+            
+            if (classToTeach) {
+                const title = `Period ${period} Starting!`;
+                const body = isSub ? `Head to ${classToTeach} (Substituting for ${subFor})` : `You have class ${classToTeach} right now.`;
+                
+                showToast(`🔔 ${title} - ${body}`);
+                playBellSound();
+                
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+                        navigator.serviceWorker.ready.then(registration => {
+                            registration.showNotification(title, {
+                                body: body,
+                                icon: 'images (13)_2.jpeg',
+                                vibrate: [200, 100, 200, 100, 200],
+                                tag: 'class-alert',
+                                requireInteraction: true
+                            });
+                        });
+                    } else {
+                        new Notification(title, { body: body, icon: 'images (13)_2.jpeg' });
+                    }
+                }
+            }
+        }
+
+        function checkRealTimeSchedule() {
+            if (!currentUser) return;
+            
+            const now = new Date();
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const currentDayReal = days[now.getDay()];
+            
+            if (currentDayReal === 'Sunday') return; // No school
+            
+            const currentMins = getMinutesFromMidnight(now);
+            let activePeriod = null;
+            
+            for (const p of PERIOD_TIMINGS) {
+                if (currentMins >= parseTime(p.start) && currentMins < parseTime(p.end)) {
+                    activePeriod = p.period;
+                    break;
+                }
+            }
+            
+            if (activePeriod && activePeriod !== lastNotifiedPeriod) {
+                lastNotifiedPeriod = activePeriod;
+                notifyTeacherForPeriod(activePeriod, currentDayReal);
+            } else if (!activePeriod) {
+                lastNotifiedPeriod = null; // Reset during breaks
+            }
+        }
+        
+        let appState = {
+            teachers: [],
+            arrangements: [],
+            leaves: [],
+            schoolLogo: null,
+            schoolName: "Brahmani Public School"
+        };
+
+        // Master Schedule Data (Truncated slightly for clarity, but logic handles full objects)
+        const initialTeachersData = [
+            { name: "DR.NIHAR RANJAN SINGH", subject: "Principal", schedule: { "Monday": {"4": "IX-B", "6": "XI", "8": "X-A"}, "Tuesday": {"2": "XI", "5": "IX-B", "7": "X-A"}, "Wednesday": {"1": "XII", "4": "IX-B", "6": "XI", "8": "X-B"}, "Thursday": {"2": "XII", "5": "XI", "7": "XII"}, "Friday": {"1": "XI", "3": "X-A", "7": "XII"}, "Saturday": {"3": "XI"} } },
+            { name: "MINATI MAHRANA", subject: "HINDI", schedule: { "Monday": {"1": "VIII-A", "2": "VII-A", "5": "VIII-B", "7": "VII-B"}, "Tuesday": {"1": "IX-A", "2": "VIII-A", "5": "VII-B", "6": "VIII-B", "8": "VII-A"}, "Wednesday": {"1": "IX-A", "4": "VII-B", "6": "VII-A", "7": "IX-A"}, "Thursday": {"1": "VIII-B", "4": "VIII-A", "6": "VII-A", "8": "DRILL"}, "Friday": {"1": "VIII-A", "3": "VII-A", "5": "IX-A", "7": "VII-B"}, "Saturday": {"1": "VIII-A", "4": "VIII-B", "6": "VII-B", "7": "IX-A"} } },
+            { name: "SWARNAAMAYEE ROUT", subject: "HINDI", schedule: { "Monday": {"1": "VI-A", "3": "III-B", "6": "IV-A", "8": "VI-B"}, "Tuesday": {"1": "I-A", "3": "VI-A", "5": "VI-B", "7": "IV-A"}, "Wednesday": {"2": "V-A", "4": "II-B", "6": "I-B", "8": "V-B"}, "Thursday": {"2": "I-A", "4": "IV-A", "6": "III-B", "8": "VI-B"}, "Friday": {"2": "DRILL", "4": "IV-A", "6": "VI-B", "8": "VI-A"}, "Saturday": {"2": "I-A", "4": "IV-A"} } },
+            { name: "P.K DASH", subject: "MATHS", schedule: { "Monday": {"1": "X-A", "2": "IX-B", "5": "IX-A", "8": "X-B"}, "Tuesday": {"4": "X-B", "5": "IX-A", "7": "X-A"}, "Wednesday": {"1": "X-B", "3": "X-A", "5": "X-A"}, "Thursday": {"1": "IX-B", "3": "IX-A", "5": "IX-B", "7": "DRILL"}, "Friday": {"2": "IX-B", "4": "X-B"}, "Saturday": {"1": "IX-A", "4": "X-A", "7": "IX-B"} } }
+            // Note: Add full master array here if resetting completely.
+        ];
+
+        function initDatabase() {
+            const saved = localStorage.getItem('bps_app_state');
+            if (saved) {
+                appState = JSON.parse(saved);
+                // Schema validation
+                appState.teachers.forEach(t => {
+                    if (!t.schedule) t.schedule = { "Monday":{}, "Tuesday":{}, "Wednesday":{}, "Thursday":{}, "Friday":{}, "Saturday":{} };
+                });
+                if (!appState.schoolName) appState.schoolName = "Brahmani Public School";
+            } else {
+                appState.teachers = initialTeachersData.map((t, index) => ({
+                    id: `T${(index + 1).toString().padStart(2, '0')}`,
+                    pass: '123',
+                    name: t.name,
+                    designation: 'Teacher',
+                    subject: t.subject,
+                    schedule: JSON.parse(JSON.stringify(t.schedule))
+                }));
+                appState.schoolName = "Brahmani Public School";
+                saveState();
+            }
+            
+            if (appState.schoolLogo) updateAllLogos(appState.schoolLogo);
+            if (appState.schoolName) updateSchoolNameDisplay(appState.schoolName);
+            
+            document.getElementById('day-selector').value = CURRENT_DAY;
+        }
+
+        function saveState() {
+            localStorage.setItem('bps_app_state', JSON.stringify(appState));
+            window.dispatchEvent(new Event('appStateChanged'));
+        }
+
+        // Logo Upload Logic
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) { // 2MB Limit
+                    showToast("Image too large! Please choose a file under 2MB.", "error");
+                    event.target.value = ''; 
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const dataUrl = e.target.result;
+                    appState.schoolLogo = dataUrl;
+                    saveState();
+                    updateAllLogos(dataUrl);
+                    showToast("School logo updated successfully!");
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleSchoolNameSave() {
+            const newName = document.getElementById('admin-school-name-input').value.trim();
+            if (newName) {
+                appState.schoolName = newName;
+                saveState();
+                updateSchoolNameDisplay(newName);
+                showToast("School name updated successfully!");
+            } else {
+                showToast("School name cannot be empty!", "error");
+            }
+        }
+
+        function updateSchoolNameDisplay(name) {
+            const splash = document.getElementById('splash-school-name');
+            const login = document.getElementById('login-school-name');
+            const dash = document.getElementById('dash-school-name');
+            const adminInput = document.getElementById('admin-school-name-input');
+            
+            if (splash) splash.innerText = name;
+            if (login) login.innerText = name;
+            if (dash) dash.innerText = name;
+            if (adminInput && adminInput.value !== name) adminInput.value = name;
+            
+            // Also dynamically update the PWA manifest document title if desired
+            document.title = `${name} Portal`;
+        }
+
+        function updateAllLogos(src) {
+            if (!src) return;
+            const logos = document.querySelectorAll('.app-logo');
+            logos.forEach(img => img.src = src);
+            const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+            if (appleIcon) appleIcon.href = src;
+        }
+
+        // Cross-tab sync listener
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'bps_app_state') {
+                try {
+                    appState = JSON.parse(e.newValue);
+                    if (currentUser) {
+                        const updatedMe = appState.teachers.find(t => t.id === currentUser.id);
+                        if (updatedMe) currentUser = updatedMe;
+                    }
+                    if (appState.schoolLogo) updateAllLogos(appState.schoolLogo);
+                    if (appState.schoolName) updateSchoolNameDisplay(appState.schoolName);
+                    if (!document.getElementById('dashboard-view').classList.contains('hide')) refreshDashboard();
+                    if (!document.getElementById('admin-view').classList.contains('hide')) renderAdminCards();
+                } catch (err) { console.error("Sync error", err); }
+            }
+        });
+        
+        window.addEventListener('appStateChanged', function() {
+             if (appState.schoolLogo) updateAllLogos(appState.schoolLogo);
+             if (appState.schoolName) updateSchoolNameDisplay(appState.schoolName);
+             if (!document.getElementById('dashboard-view').classList.contains('hide')) refreshDashboard();
+             if (!document.getElementById('admin-view').classList.contains('hide')) renderAdminCards();
+        });
+
+        function getTodayName() {
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const today = new Date().getDay();
+            return (today === 0) ? 'Monday' : days[today]; 
+        }
+
+        function changeDay() {
+            CURRENT_DAY = document.getElementById('day-selector').value;
+            calculateArrangements();
+            refreshDashboard();
+        }
+
+        function showView(viewId) {
+            document.getElementById('login-view').classList.add('hide');
+            document.getElementById('dashboard-view').classList.add('hide');
+            document.getElementById('admin-view').classList.add('hide');
+            document.getElementById(viewId).classList.remove('hide');
+            
+            if (viewId === 'admin-view') renderAdminCards();
+            if (viewId === 'dashboard-view') {
+                refreshDashboard();
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    const btn = document.getElementById('btn-notifications');
+                    btn.classList.remove('text-gray-400', 'bg-gray-50');
+                    btn.classList.add('text-indigo-600', 'bg-indigo-50', 'border-indigo-200');
+                }
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('login-id').value.trim().toUpperCase();
+            const pass = document.getElementById('login-pass').value.trim();
+
+            const user = appState.teachers.find(t => t.id.toUpperCase() === id && t.pass === pass);
+            if (user) {
+                currentUser = user;
+                document.getElementById('dash-name').innerText = user.name;
+                document.getElementById('dash-designation').innerText = user.subject;
+                document.getElementById('day-selector').value = CURRENT_DAY;
+                
+                showView('dashboard-view');
+                showToast(`Welcome back, ${user.name.split(' ')[0]}!`);
+                
+                if ('Notification' in window && Notification.permission === 'default' && !localStorage.getItem('bps_notif_prompted')) {
+                    setTimeout(() => {
+                        document.getElementById('notification-prompt-modal').classList.remove('hidden');
+                        document.getElementById('notification-prompt-modal').classList.add('flex');
+                    }, 800);
+                }
+            } else {
+                showToast("Invalid ID or Password", "error");
+            }
+        });
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('login-id').value = '';
+            document.getElementById('login-pass').value = '';
+            showView('login-view');
+        }
+
+        function promptAdminAccess() {
+            document.getElementById('admin-password-input').value = '';
+            document.getElementById('admin-auth-modal').classList.remove('hidden');
+            document.getElementById('admin-auth-modal').classList.add('flex');
+        }
+
+        function closeAdminAuth() {
+            document.getElementById('admin-auth-modal').classList.add('hidden');
+            document.getElementById('admin-auth-modal').classList.remove('flex');
+        }
+
+        function verifyAdminPassword(e) {
+            e.preventDefault();
+            const pass = document.getElementById('admin-password-input').value;
+            if (pass === 'Admin@123') {
+                closeAdminAuth();
+                showView('admin-view');
+                showToast("Admin access granted successfully!");
+            } else {
+                showToast("Incorrect admin password!", "error");
+            }
+        }
+
+        function closeAdminPanel() {
+            if (currentUser) showView('dashboard-view');
+            else showView('login-view');
+        }
+
+        function renderAdminCards() {
+            const container = document.getElementById('admin-cards-container');
+            container.innerHTML = '';
+            
+            // Sort by ID naturally
+            appState.teachers.sort((a, b) => {
+                const numA = parseInt(a.id.replace('T', '')) || 0;
+                const numB = parseInt(b.id.replace('T', '')) || 0;
+                return numA - numB;
+            });
+
+            appState.teachers.forEach((t, index) => {
+                const safeName = (t.name || '').replace(/"/g, '&quot;');
+                const safeSubj = (t.subject || '').replace(/"/g, '&quot;');
+                const safePass = (t.pass || '').replace(/"/g, '&quot;');
+                
+                container.innerHTML += `
+                    <div class="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 flex flex-col gap-4 relative transition-all hover:shadow-md">
+                        <button onclick="removeTeacherRow(${index})" class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-colors" title="Delete Teacher"><i class="fa-solid fa-trash text-sm"></i></button>
+                        
+                        <div class="grid grid-cols-3 gap-3 pr-10">
+                            <div class="col-span-1">
+                                <label class="block text-[10px] uppercase tracking-wider font-extrabold text-gray-400 ml-1 mb-1.5">ID</label>
+                                <input type="text" class="w-full border border-gray-200 rounded-2xl px-3 py-3 text-sm bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-black text-indigo-600 transition-all text-center" value="${t.id}" id="admin-id-${index}">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-[10px] uppercase tracking-wider font-extrabold text-gray-400 ml-1 mb-1.5">Password</label>
+                                <input type="text" class="w-full border border-gray-200 rounded-2xl px-3 py-3 text-sm bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-bold text-gray-700 transition-all" value="${safePass}" id="admin-pass-${index}">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                             <div class="col-span-1">
+                                <label class="block text-[10px] uppercase tracking-wider font-extrabold text-gray-400 ml-1 mb-1.5">Full Name</label>
+                                <input type="text" class="w-full border border-gray-200 rounded-2xl px-3 py-3 text-sm bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-black text-gray-900 transition-all" value="${safeName}" id="admin-name-${index}">
+                            </div>
+                             <div class="col-span-1">
+                                <label class="block text-[10px] uppercase tracking-wider font-extrabold text-gray-400 ml-1 mb-1.5">Subject</label>
+                                <input type="text" class="w-full border border-gray-200 rounded-2xl px-3 py-3 text-sm bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-bold text-gray-700 transition-all" value="${safeSubj}" id="admin-subj-${index}">
+                            </div>
+                        </div>
+                        
+                        <div class="pt-3 border-t border-gray-50 flex gap-2">
+                            <button onclick="adminToggleLeave('${t.id}')" class="flex-1 py-3.5 ${appState.leaves.includes(t.id) ? 'bg-red-50 text-red-600 hover:bg-red-100 border-red-200' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100 border-emerald-200'} font-bold text-xs rounded-2xl border transition-colors flex justify-center items-center gap-2 shadow-sm active:scale-95">
+                                ${appState.leaves.includes(t.id) ? '<i class="fa-solid fa-user-injured"></i> On Leave' : '<i class="fa-solid fa-user-check"></i> Present'}
+                            </button>
+                            <button onclick="openTimetableEditor(${index})" class="flex-[1.5] py-3.5 bg-indigo-50 text-indigo-600 font-bold text-xs rounded-2xl hover:bg-indigo-100 transition-colors border border-indigo-100 flex justify-center items-center gap-2 shadow-sm active:scale-95">
+                                <i class="fa-solid fa-calendar-days"></i> Edit Timetable
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function adminToggleLeave(id) {
+            saveAdminData(false); // Fix: Auto-save any typed changes first to prevent data loss
+            if (appState.leaves.includes(id)) {
+                appState.leaves = appState.leaves.filter(x => x !== id);
+                showToast("Teacher marked Present");
+            } else {
+                appState.leaves.push(id);
+                showToast("Teacher marked on Leave. Arrangements updated.");
+            }
+            calculateArrangements();
+            renderAdminCards();
+        }
+
+        function generateUniqueId() {
+            let max = 0;
+            appState.teachers.forEach(t => {
+                const num = parseInt(t.id.replace('T', ''));
+                if (!isNaN(num) && num > max) max = num;
+            });
+            return `T${(max + 1).toString().padStart(2, '0')}`;
+        }
+
+        function addTeacherRow() {
+            saveAdminData(false); // Fix: Auto-save existing rows before adding a new one
+            appState.teachers.push({ 
+                id: generateUniqueId(), pass: '123', name: '', designation: 'Teacher', subject: '',
+                schedule: { "Monday":{}, "Tuesday":{}, "Wednesday":{}, "Thursday":{}, "Friday":{}, "Saturday":{} }
+            });
+            renderAdminCards();
+            setTimeout(() => {
+                document.querySelector('#admin-view main').scrollTo({ top: document.querySelector('#admin-view main').scrollHeight, behavior: 'smooth' });
+            }, 100);
+        }
+
+        function removeTeacherRow(index) {
+            showConfirm("Remove Teacher?", "Are you sure you want to delete this account?", () => {
+                saveAdminData(false); // Fix: Auto-save existing inputs before splicing to preserve DOM sync
+                const teacherId = appState.teachers[index].id;
+                appState.teachers.splice(index, 1);
+                appState.leaves = appState.leaves.filter(id => id !== teacherId); // Fix: Purge ghost leaves
+                saveState();
+                calculateArrangements();
+                renderAdminCards();
+            });
+        }
+
+        function resetAppDatabase() {
+            showConfirm("Reset Entire App?", "This will restore original records, remove all leaves, and clear arrangements.", () => {
+                localStorage.removeItem('bps_app_state');
+                appState = { teachers: [], arrangements: [], leaves: [], schoolLogo: null, schoolName: "Brahmani Public School" };
+                
+                // Reset visual logos back to default image
+                const logos = document.querySelectorAll('.app-logo');
+                logos.forEach(img => img.src = 'images (13)_2.jpeg');
+                updateSchoolNameDisplay("Brahmani Public School");
+                
+                initDatabase();
+                showToast("Database Reset Successfully!");
+                renderAdminCards();
+            });
+        }
+
+        function saveAdminData(showNotification = false) {
+            const newTeachers = [];
+            for (let i = 0; i < appState.teachers.length; i++) {
+                const idEl = document.getElementById(`admin-id-${i}`);
+                if (!idEl) continue; 
+                
+                const id = idEl.value.trim().toUpperCase(); // Force uppercase ID
+                const name = document.getElementById(`admin-name-${i}`).value.trim();
+                
+                if (id !== '' && name !== '') {
+                    newTeachers.push({
+                        id: id,
+                        pass: document.getElementById(`admin-pass-${i}`).value.trim(),
+                        name: name,
+                        designation: 'Teacher',
+                        subject: document.getElementById(`admin-subj-${i}`).value.trim(),
+                        schedule: appState.teachers[i].schedule || { "Monday":{}, "Tuesday":{}, "Wednesday":{}, "Thursday":{}, "Friday":{}, "Saturday":{} }
+                    });
+                }
+            }
+            appState.teachers = newTeachers;
+            
+            if (currentUser) {
+                const updatedMe = appState.teachers.find(t => t.id === currentUser.id);
+                if (updatedMe) currentUser = updatedMe;
+            }
+            
+            saveState();
+            calculateArrangements();
+            if (showNotification) {
+                showToast("Database Updated Successfully!");
+                renderAdminCards();
+            }
+        }
+
+        let editingTeacherIndex = null;
+
+        function openTimetableEditor(index) {
+            saveAdminData(false); // Auto-save typed changes before opening modal
+            editingTeacherIndex = index;
+            const teacher = appState.teachers[index];
+            document.getElementById('tt-editor-name').innerText = teacher.name || "New Teacher";
+            document.getElementById('timetable-editor-modal').classList.remove('hidden');
+            document.getElementById('timetable-editor-modal').classList.add('flex');
+            renderTimetableEditorPeriods();
+        }
+
+        function closeTimetableEditor() {
+            document.getElementById('timetable-editor-modal').classList.add('hidden');
+            document.getElementById('timetable-editor-modal').classList.remove('flex');
+            editingTeacherIndex = null;
+            renderAdminCards();
+        }
+
+        function renderTimetableEditorPeriods() {
+            if (editingTeacherIndex === null) return;
+            const teacher = appState.teachers[editingTeacherIndex];
+            const day = document.getElementById('tt-editor-day').value;
+            const daySchedule = teacher.schedule[day] || {};
+            
+            const container = document.getElementById('tt-editor-periods');
+            container.innerHTML = '';
+            
+            for (let p = 1; p <= 8; p++) {
+                const currentVal = daySchedule[p.toString()] || '';
+                container.innerHTML += `
+                    <div class="flex items-center gap-3 bg-white p-1 rounded-2xl border border-gray-100 shadow-sm">
+                        <div class="w-12 h-12 rounded-xl bg-gray-50 text-gray-500 font-black flex items-center justify-center shrink-0 border border-gray-200">
+                            P${p}
+                        </div>
+                        <input type="text" id="tt-input-p${p}" placeholder="Class (e.g. X-A) or blank" value="${currentVal}" class="flex-1 bg-transparent text-gray-900 text-sm focus:ring-0 border-none block p-2.5 font-bold outline-none uppercase placeholder-gray-300">
+                    </div>
+                `;
+            }
+        }
+
+        function saveTimetableEditorDay() {
+            if (editingTeacherIndex === null) return;
+            const day = document.getElementById('tt-editor-day').value;
+            let newDaySchedule = {};
+            
+            for (let p = 1; p <= 8; p++) {
+                const val = document.getElementById(`tt-input-p${p}`).value.trim().toUpperCase();
+                if (val !== '') newDaySchedule[p.toString()] = val;
+            }
+            
+            appState.teachers[editingTeacherIndex].schedule[day] = newDaySchedule;
+            saveState();
+            showToast(`${day} Timetable Saved!`);
+            calculateArrangements();
+            
+            const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            const currIdx = days.indexOf(day);
+            if(currIdx < 5) {
+                document.getElementById('tt-editor-day').value = days[currIdx+1];
+                renderTimetableEditorPeriods();
+            } else {
+                closeTimetableEditor();
+            }
+        }
+
+        function toggleLeave() {
+            if (!currentUser) return;
+            const isCurrentlyOnLeave = appState.leaves.includes(currentUser.id);
+            
+            if (isCurrentlyOnLeave) {
+                appState.leaves = appState.leaves.filter(id => id !== currentUser.id);
+                showToast("Marked as Present");
+            } else {
+                appState.leaves.push(currentUser.id);
+                showToast("Marked on Leave. Arrangements triggered.");
+            }
+            saveState();
+            calculateArrangements();
+            refreshDashboard();
+        }
+
+        function calculateArrangements() {
+            appState.arrangements = [];
+            if(appState.leaves.length === 0) return;
+            
+            let todaysClasses = [];
+            appState.teachers.forEach(teacherData => {
+                if(teacherData.schedule && teacherData.schedule[CURRENT_DAY]) {
+                    Object.entries(teacherData.schedule[CURRENT_DAY]).forEach(([periodStr, className]) => {
+                        todaysClasses.push({
+                            id: teacherData.id,
+                            name: teacherData.name,
+                            subject: teacherData.subject,
+                            period: parseInt(periodStr), 
+                            class: className
+                        });
+                    });
+                }
+            });
+
+            const classesNeedingCover = todaysClasses.filter(c => appState.leaves.includes(c.id));
+            let workloadMap = {};
+            appState.teachers.forEach(t => {
+                if (!appState.leaves.includes(t.id)) {
+                    workloadMap[t.id] = todaysClasses.filter(c => c.id === t.id).length;
+                }
+            });
+
+            classesNeedingCover.forEach(missedClass => {
+                let availableTeachers = appState.teachers.filter(t => {
+                    if (appState.leaves.includes(t.id)) return false;
+                    const isBusy = todaysClasses.some(c => c.period === missedClass.period && c.id === t.id);
+                    return !isBusy; 
+                });
+
+                if (availableTeachers.length > 0) {
+                    availableTeachers.sort((a, b) => {
+                        let aSubjMatch = (a.subject === missedClass.subject) ? 1 : 0;
+                        let bSubjMatch = (b.subject === missedClass.subject) ? 1 : 0;
+                        if (aSubjMatch !== bSubjMatch) return bSubjMatch - aSubjMatch; 
+                        return (workloadMap[a.id] || 0) - (workloadMap[b.id] || 0); 
+                    });
+
+                    let selectedSub = availableTeachers[0];
+                    appState.arrangements.push({
+                        period: missedClass.period,
+                        absentId: missedClass.id,
+                        absentName: missedClass.name,
+                        subId: selectedSub.id,
+                        subName: selectedSub.name,
+                        class: missedClass.class,
+                        subject: missedClass.subject
+                    });
+                    workloadMap[selectedSub.id] = (workloadMap[selectedSub.id] || 0) + 1;
+                } else {
+                    appState.arrangements.push({
+                        period: missedClass.period,
+                        absentId: missedClass.id,
+                        absentName: missedClass.name,
+                        subId: 'NONE',
+                        subName: "NO STAFF FREE",
+                        class: missedClass.class,
+                        subject: missedClass.subject
+                    });
+                }
+            });
+            saveState();
+        }
+
+        function refreshDashboard() {
+            if (!currentUser) return;
+            
+            const btn = document.getElementById('btn-leave-toggle');
+            if (appState.leaves.includes(currentUser.id)) {
+                btn.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-[1.25rem] bg-red-100 flex items-center justify-center shadow-inner">
+                            <i class="fa-solid fa-user-injured text-2xl text-red-600"></i>
+                        </div>
+                        <div class="text-left">
+                            <span class="block text-red-700 font-black text-lg leading-tight tracking-tight">On Leave Today</span>
+                            <span class="block text-xs text-red-500 font-bold mt-0.5">Arrangements are active</span>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-red-500 shadow-sm border border-red-100">
+                        <i class="fa-solid fa-toggle-on text-2xl"></i>
+                    </div>
+                `;
+                btn.className = "w-full p-2.5 pr-4 rounded-[2rem] transition-all active:scale-[0.98] bg-gradient-to-r from-red-50 to-rose-50 border-2 border-red-200 shadow-sm flex items-center justify-between";
+            } else {
+                btn.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-[1.25rem] bg-emerald-100 flex items-center justify-center shadow-inner">
+                            <i class="fa-solid fa-calendar-check text-2xl text-emerald-600"></i>
+                        </div>
+                        <div class="text-left">
+                            <span class="block text-emerald-800 font-black text-lg leading-tight tracking-tight">Present Today</span>
+                            <span class="block text-xs text-emerald-600 font-bold mt-0.5">Tap to mark yourself on leave</span>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-gray-300 shadow-sm border border-gray-100 transition-colors">
+                        <i class="fa-solid fa-toggle-off text-2xl"></i>
+                    </div>
+                `;
+                btn.className = "w-full p-2.5 pr-4 rounded-[2rem] transition-all active:scale-[0.98] bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border-2 border-emerald-100 shadow-sm flex items-center justify-between";
+            }
+
+            document.getElementById('dash-absent-title').innerHTML = `<i class="fa-solid fa-users-slash"></i> Staff on Leave (${CURRENT_DAY})`;
+            document.getElementById('dash-global-arr-title').innerText = `${CURRENT_DAY}'s Substitutions`;
+            
+            const absentListDiv = document.getElementById('absent-staff-list');
+            if (appState.leaves.length === 0) {
+                absentListDiv.innerHTML = `<span class="bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-xl text-xs font-black border border-emerald-200 shadow-sm uppercase tracking-wider"><i class="fa-solid fa-check mr-1"></i> 100% Attendance</span>`;
+            } else {
+                absentListDiv.innerHTML = appState.leaves.map(id => {
+                    const t = appState.teachers.find(x => x.id === id);
+                    const name = t ? t.name.split(' ')[0] : 'Unknown';
+                    return `<span class="bg-red-50 text-red-600 px-3 py-1.5 rounded-xl text-xs font-black border border-red-100 shadow-sm uppercase tracking-wider"><i class="fa-solid fa-user-times mr-1"></i> ${name}</span>`;
+                }).join('');
+            }
+
+            const myScheduleDiv = document.getElementById('my-classes-container');
+            const teacherRecord = appState.teachers.find(r => r.id === currentUser.id);
+            const todaySchedule = (teacherRecord && teacherRecord.schedule && teacherRecord.schedule[CURRENT_DAY]) ? teacherRecord.schedule[CURRENT_DAY] : {};
+            
+            document.getElementById('dash-schedule-title').innerText = `My ${CURRENT_DAY} Schedule`;
+            document.getElementById('dash-total-classes').innerText = Object.keys(todaySchedule).length;
+
+            let scheduleHTML = `<div class="overflow-x-auto pb-4 -mx-2 px-2 hide-scrollbar scroll-smooth snap-x snap-mandatory"><div class="flex gap-3 min-w-max">`;
+            
+            for(let p = 1; p <= 8; p++) {
+                const assignedClass = todaySchedule[p.toString()];
+                if (assignedClass) {
+                    let coverBadge = '';
+                    if (appState.leaves.includes(currentUser.id)) {
+                        const arrangement = appState.arrangements.find(a => a.period === p && a.absentId === currentUser.id);
+                        if (arrangement) {
+                            coverBadge = `<div class="absolute bottom-0 left-0 w-full bg-red-100 text-red-700 text-[10px] font-black py-1.5 text-center truncate px-1 shadow-inner border-t border-red-200 uppercase tracking-wider">Sub: ${arrangement.subName.split(' ')[0]}</div>`;
+                        }
+                    }
+
+                    scheduleHTML += `
+                        <div class="w-[105px] h-[105px] flex-shrink-0 bg-white border-2 border-indigo-100 rounded-3xl flex flex-col items-center justify-center text-center shadow-[0_4px_15px_-3px_rgba(0,0,0,0.05)] relative overflow-hidden fade-in snap-center">
+                            <div class="absolute top-0 w-full h-1.5 bg-gradient-to-r from-indigo-500 to-blue-500"></div>
+                            <span class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1">Period ${p}</span>
+                            <span class="text-2xl font-black text-gray-900 tracking-tight">${assignedClass}</span>
+                            ${coverBadge}
+                        </div>
+                    `;
+                } else {
+                    scheduleHTML += `
+                        <div class="w-[105px] h-[105px] flex-shrink-0 bg-gray-100/50 border-2 border-gray-200 border-dashed rounded-3xl flex flex-col items-center justify-center text-center opacity-60 fade-in snap-center">
+                            <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Period ${p}</span>
+                            <span class="text-sm font-black text-gray-400 mt-1 uppercase tracking-wider">Free</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            scheduleHTML += `</div></div>`;
+            myScheduleDiv.innerHTML = scheduleHTML;
+
+            const arrDiv = document.getElementById('arrangements-container');
+            let myArrangements = appState.arrangements.filter(a => a.subId === currentUser.id);
+            
+            if (appState.leaves.includes(currentUser.id)) {
+                let myCoveredClasses = appState.arrangements.filter(a => a.absentId === currentUser.id);
+                if(myCoveredClasses.length === 0) {
+                     arrDiv.innerHTML = `<div class="text-center py-6 text-orange-400 text-sm font-bold bg-white rounded-2xl border border-orange-100">Calculating substitutes...</div>`;
+                } else {
+                    arrDiv.innerHTML = myCoveredClasses.map(a => `
+                        <div class="flex flex-col p-4 rounded-2xl bg-white border border-orange-100 shadow-sm fade-in relative overflow-hidden">
+                            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-400"></div>
+                            <div class="pl-2">
+                                <h4 class="font-black text-gray-800 text-base">Period ${a.period} <span class="text-gray-300 mx-1">•</span> ${a.class}</h4>
+                                <p class="text-xs font-bold text-gray-500 mt-1.5">Covered by: <span class="${a.subId === 'NONE' ? 'text-red-600 bg-red-50 border-red-100' : 'text-emerald-700 bg-emerald-50 border-emerald-100'} px-2 py-1 rounded-md border shadow-sm uppercase tracking-wider text-[10px] ml-1">${a.subName}</span></p>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } 
+            else if (myArrangements.length === 0) {
+                arrDiv.innerHTML = `<div class="text-center py-8 bg-white rounded-2xl border border-orange-100 shadow-sm"><i class="fa-solid fa-mug-hot text-3xl mb-3 block text-orange-200"></i><p class="text-orange-600/70 text-sm font-bold">No extra duties assigned.</p></div>`;
+            } else {
+                arrDiv.innerHTML = myArrangements.map(a => `
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white border-2 border-orange-200 fade-in shadow-md">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-gradient-to-br from-orange-400 to-orange-500 text-white w-14 h-14 rounded-xl flex flex-col items-center justify-center shadow-inner border border-orange-300">
+                                <span class="text-[9px] font-black uppercase tracking-widest mb-0.5">Per</span>
+                                <span class="text-xl font-black leading-none">${a.period}</span>
+                            </div>
+                            <div>
+                                <h4 class="font-black text-gray-900 text-lg leading-tight mb-1 tracking-tight">${a.class}</h4>
+                                <p class="text-[10px] text-orange-700 font-black bg-orange-50 inline-block px-2 py-1 rounded-lg border border-orange-100 uppercase tracking-wider shadow-sm">Sub for: ${a.absentName.split(' ')[0]}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const globalArrDiv = document.getElementById('global-arrangements-container');
+            if (appState.arrangements.length === 0) {
+                globalArrDiv.innerHTML = `<div class="text-center py-8 bg-white rounded-2xl border border-blue-50"><i class="fa-solid fa-check-circle text-3xl mb-3 block text-blue-200"></i><p class="text-blue-400 text-sm font-bold">All classes covered by regular teachers.</p></div>`;
+            } else {
+                globalArrDiv.innerHTML = appState.arrangements.map(a => {
+                    const isUnassigned = a.subId === 'NONE';
+                    return `
+                    <div class="flex items-center justify-between p-4 rounded-2xl bg-white border ${isUnassigned ? 'border-red-200 bg-red-50/30' : 'border-blue-100'} shadow-sm fade-in hover:shadow-md transition-shadow">
+                        <div class="flex flex-col">
+                            <span class="font-black text-gray-900 text-base mb-1 tracking-tight">Period ${a.period} <span class="text-gray-300 mx-1">•</span> <span class="${isUnassigned ? 'text-red-600' : 'text-blue-700'}">${a.class}</span></span>
+                            <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Absent: <span class="text-red-500 bg-red-50 px-1.5 py-0.5 rounded border border-red-100">${a.absentName.split(' ')[0]}</span></span>
+                        </div>
+                        <div class="text-right flex flex-col items-end">
+                            <span class="text-[9px] text-gray-400 font-black uppercase tracking-widest mb-1.5">Substitute</span>
+                            ${isUnassigned 
+                                ? `<span class="font-black text-red-600 bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl shadow-sm text-[10px] tracking-wider animate-pulse">UNASSIGNED</span>` 
+                                : `<span class="font-black text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl shadow-sm text-[10px] tracking-wider">${a.subName.split(' ')[0]}</span>`
+                            }
+                        </div>
+                    </div>
+                `}).join('');
+            }
+        }
+
+        window.onload = () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                if (splash) {
+                    splash.style.opacity = '0';
+                    setTimeout(() => splash.remove(), 700);
+                }
+            }, 3000);
+
+            initDatabase();
+            calculateArrangements();
+            
+            // Start Notification Engine Check
+            setInterval(checkRealTimeSchedule, 30000); 
+            setTimeout(checkRealTimeSchedule, 2000);
+        };
+    </script>
+</body>
+</html>
